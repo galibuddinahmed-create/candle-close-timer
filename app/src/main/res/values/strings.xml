@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Candle Close Timer</string>
+    <string name="settings">Settings</string>
+    <string name="setup_guide">Phone setup guide</string>
+    <string name="next_close">Next candle close</string>
+    <string name="alerts">Alerts</string>
+    <string name="alerts_note">Applies to every timeframe with 🔔 on. Timeframes closing at the same moment share one notification.</string>
+    <string name="test_alert">Send a test alert</string>
+    <string name="ongoing">Always-on notification</string>
+    <string name="ongoing_switch">Show live countdowns in the notification shade</string>
+    <string name="ongoing_note">Shows the next two closes; pull it down to see up to eight. If you swipe it away it comes back at the next candle close – switch it off here to remove it for good.</string>
+    <string name="widget">Home-screen widget</string>
+    <string name="add_widget">Add widget to home screen</string>
+    <string name="widget_note">To remove the widget, press and hold it on your home screen and choose “Remove”. You can also resize it there to fit more timeframes.</string>
+    <string name="broker_clock">Broker clock</string>
+    <string name="broker_clock_note">Fusion Markets, FTMO, IC Markets and most other MT5 brokers use New York close: GMT+3 from the 2nd Sunday of March to the 1st Sunday of November, GMT+2 the rest of the year.</string>
+    <string name="widget_description">Live countdowns to the next candle close</string>
+    <string name="widget_title">Candle close</string>
+    <string name="widget_empty">Switch on a timeframe in the app.</string>
+</resources>

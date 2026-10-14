@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#12805C</color>
+    <color name="problem">#C62828</color>
+    <color name="background">#FAFAFA</color>
+    <color name="background_night">#121212</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_dim">#B3FFFFFF</color>
+    <color name="widget_closed">#FFFFCC80</color>
+</resources>

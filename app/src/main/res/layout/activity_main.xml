@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/Title"
+            android:text="@string/app_name" />
+
+        <TextView
+            android:id="@+id/tvBrokerTime"
+            style="@style/StatusLine"
+            android:fontFeatureSettings="tnum"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLocalTime"
+            style="@style/StatusLine"
+            android:fontFeatureSettings="tnum" />
+
+        <TextView
+            android:id="@+id/tvMarket"
+            style="@style/StatusLine"
+            android:fontFeatureSettings="tnum" />
+
+        <TextView
+            android:id="@+id/tvWarning"
+            style="@style/StatusLine"
+            android:textColor="@color/problem"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/next_close" />
+
+        <TextView
+            android:id="@+id/tvHint"
+            style="@style/Note"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnSettings"
+                style="@style/WideButton"
+                android:text="@string/settings" />
+
+            <Button
+                android:id="@+id/btnSetup"
+                style="@style/WideButton"
+                android:text="@string/setup_guide" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
