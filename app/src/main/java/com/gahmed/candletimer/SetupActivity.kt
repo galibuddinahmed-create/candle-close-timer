@@ -66,17 +66,22 @@ class SetupActivity : Activity() {
             step(n++, "Battery saver: No restrictions",
                 "On the App info screen tap “Battery saver” (or “Battery”) and choose “No restrictions”.",
                 "Open App info", null) { openAppDetails() }
-            step(n, "Pop-up and lock screen",
-                "Switch on Floating notifications and Lock screen notifications, so alerts pop up over other apps. " +
-                    "Xiaomi turns these off for new apps.",
-                "Open alert settings", null) { openAlertChannelSettings() }
+            step(n++, "Pop-up and lock screen",
+                "Tap “Candle alarms” and switch on Floating notifications and Lock screen notifications, so you " +
+                    "can tap “Stop alarm”. Do the same for “Candle close alerts”. Xiaomi turns these off for new apps.",
+                "Open notification settings", null) { openNotificationSettings() }
         } else {
-            step(n, "Allow background activity",
+            step(n++, "Allow background activity",
                 "On the App info screen open “Battery” and choose “Unrestricted” (or " +
                     "“No restrictions”). If your phone has an “Autostart” or “Allow background " +
                     "activity” switch, turn it on too.",
                 "Open App info", null) { openAppDetails() }
         }
+
+        step(n, "Turn up the alarm volume",
+            "⏰ alarms ring like an alarm clock, at your phone’s alarm volume – even on silent. " +
+                "Make sure the alarm volume slider isn’t at zero.",
+            "Open sound settings", { !AlarmService.alarmVolumeIsOff(this) }) { tryStart(Intent(Settings.ACTION_SOUND_SETTINGS)) }
 
         column.addView(Button(this).apply {
             text = "Done"
@@ -172,7 +177,7 @@ class SetupActivity : Activity() {
             prefs.notificationPermissionAsked = true
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
         } else {
-            tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            openNotificationSettings()
         }
     }
 
@@ -212,13 +217,9 @@ class SetupActivity : Activity() {
         tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
 
-    private fun openAlertChannelSettings() {
-        val channel = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            .putExtra(Settings.EXTRA_CHANNEL_ID, Notifier.CHANNEL_ALERTS)
-        if (!tryStart(channel)) {
-            tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
-        }
+    /** The app's notification settings, listing each kind of notification (alarms, alerts, countdown). */
+    private fun openNotificationSettings() {
+        tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
     }
 
     private fun tryStart(intent: Intent): Boolean = try {

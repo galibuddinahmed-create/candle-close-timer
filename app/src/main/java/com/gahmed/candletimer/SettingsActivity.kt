@@ -2,9 +2,11 @@ package com.gahmed.candletimer
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -20,6 +22,9 @@ class SettingsActivity : Activity() {
     private lateinit var prefs: Prefs
     private lateinit var widgetStatusView: TextView
     private lateinit var brokerNowView: TextView
+    private lateinit var quietSwitch: Switch
+    private lateinit var quietStartButton: Button
+    private lateinit var quietEndButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,12 +34,42 @@ class SettingsActivity : Activity() {
 
         setUpSpinner(
             findViewById(R.id.spAlertMinutes),
-            Prefs.ALERT_MINUTES.map { if (it == 1) "1 minute before" else "$it minutes before" },
+            Prefs.ALERT_MINUTES.map { if (it == 1) "1 minute before the close" else "$it minutes before the close" },
             Prefs.ALERT_MINUTES.indexOf(prefs.alertMinutes).coerceAtLeast(0),
         ) { position ->
             prefs.alertMinutes = Prefs.ALERT_MINUTES[position]
         }
-        findViewById<Button>(R.id.btnTestAlert).setOnClickListener { sendTestAlert() }
+        findViewById<Switch>(R.id.swAlarms).apply {
+            isChecked = prefs.alarmsEnabled
+            setOnCheckedChangeListener { _, checked ->
+                prefs.alarmsEnabled = checked
+                Scheduler.update(this@SettingsActivity)
+            }
+        }
+        findViewById<Button>(R.id.btnTestAlert).setOnClickListener { sendTestAlert(alarm = false) }
+        findViewById<Button>(R.id.btnTestAlarm).setOnClickListener { sendTestAlert(alarm = true) }
+
+        quietSwitch = findViewById(R.id.swQuiet)
+        quietStartButton = findViewById(R.id.btnQuietStart)
+        quietEndButton = findViewById(R.id.btnQuietEnd)
+        quietSwitch.isChecked = prefs.quietEnabled
+        quietSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.quietEnabled = checked
+            renderQuietHours()
+        }
+        quietStartButton.setOnClickListener {
+            pickTime(prefs.quietStart) {
+                prefs.quietStart = it
+                renderQuietHours()
+            }
+        }
+        quietEndButton.setOnClickListener {
+            pickTime(prefs.quietEnd) {
+                prefs.quietEnd = it
+                renderQuietHours()
+            }
+        }
+        renderQuietHours()
 
         findViewById<Switch>(R.id.swOngoing).apply {
             isChecked = prefs.ongoingEnabled
@@ -95,7 +130,8 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun sendTestAlert() {
+    /** Goes through the same notification (or alarm) as a real alert, ignoring quiet hours. */
+    private fun sendTestAlert(alarm: Boolean) {
         if (!Notifier.notificationsAllowed(this)) {
             toast("Notifications are turned off for this app. Please allow them first.")
             startActivity(Intent(this, SetupActivity::class.java))
@@ -103,7 +139,34 @@ class SettingsActivity : Activity() {
         }
         val now = Instant.now()
         val close = now.plus(Duration.ofMinutes(prefs.alertMinutes.toLong()))
-        Notifier.postAlert(this, listOf(Timeframe.H4), close, now, test = true)
+        val timeframes = listOf(Timeframe.H4)
+        if (!alarm) {
+            Notifier.postAlert(this, timeframes, close, now, test = true)
+        } else if (AlarmService.alarmVolumeIsOff(this)) {
+            toast("Your alarm volume is at zero, so the alarm would be silent. Turn it up in your phone's Sound settings.")
+        } else if (AlarmService.ring(this, timeframes, close, test = true)) {
+            toast("Test alarm ringing – press “Stop alarm” on the notification to silence it.")
+        } else {
+            toast("Android wouldn't start the alarm. Try the Phone setup guide.")
+        }
+    }
+
+    private fun pickTime(current: Int, onPicked: (Int) -> Unit) {
+        TimePickerDialog(
+            this,
+            { _, hour, minute -> onPicked(hour * 60 + minute) },
+            current / 60,
+            current % 60,
+            DateFormat.is24HourFormat(this),
+        ).show()
+    }
+
+    private fun renderQuietHours() {
+        val enabled = prefs.quietEnabled
+        quietStartButton.text = "From ${Times.ofDay(this, prefs.quietStart)}"
+        quietEndButton.text = "Until ${Times.ofDay(this, prefs.quietEnd)}"
+        quietStartButton.isEnabled = enabled
+        quietEndButton.isEnabled = enabled
     }
 
     private fun addWidget() {

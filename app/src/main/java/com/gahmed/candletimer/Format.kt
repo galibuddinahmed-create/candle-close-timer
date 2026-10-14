@@ -3,6 +3,7 @@ package com.gahmed.candletimer
 import android.content.Context
 import android.text.format.DateFormat
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -47,6 +48,12 @@ object Times {
         val sameDay = time.toLocalDate() == now.atZone(zone).toLocalDate()
         val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
         return DateTimeFormatter.ofPattern(if (sameDay) pattern else "EEE $pattern", Locale.getDefault()).format(time)
+    }
+
+    /** A time of day given as minutes after midnight, in the phone's 12/24-hour style ("22:00" or "10:00 pm"). */
+    fun ofDay(context: Context, minutes: Int): String {
+        val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
+        return DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(LocalTime.of(minutes / 60, minutes % 60))
     }
 
     /** "Wed 15:34:12" on the broker's clock, for the main screen's ticking header. */

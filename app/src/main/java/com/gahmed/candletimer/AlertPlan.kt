@@ -2,6 +2,7 @@ package com.gahmed.candletimer
 
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalTime
 
 /** Which "candle closes soon" alerts are due, and when the next one is. */
 object AlertPlan {
@@ -48,6 +49,20 @@ object AlertPlan {
                 close = CandleClock.nextClose(timeframe, close, clock)
             }
             maxOf(close.minus(lead), now)
+        }
+    }
+
+    /**
+     * Whether [time] falls within quiet hours from [startMinute] up to [endMinute] (minutes after
+     * midnight). The window may run past midnight, e.g. 22:00 to 07:00.
+     */
+    fun inQuietHours(startMinute: Int, endMinute: Int, time: LocalTime): Boolean {
+        if (startMinute == endMinute) return false
+        val minute = time.hour * 60 + time.minute
+        return if (startMinute < endMinute) {
+            minute in startMinute until endMinute
+        } else {
+            minute >= startMinute || minute < endMinute
         }
     }
 }

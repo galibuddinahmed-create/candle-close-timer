@@ -27,16 +27,64 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp" />
 
+        <Switch
+            android:id="@+id/swAlarms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/alarms_switch"
+            android:textSize="16sp" />
+
         <TextView
             style="@style/Note"
             android:text="@string/alerts_note" />
 
-        <Button
-            android:id="@+id/btnTestAlert"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/test_alert" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnTestAlert"
+                style="@style/WideButton"
+                android:text="@string/test_alert" />
+
+            <Button
+                android:id="@+id/btnTestAlarm"
+                style="@style/WideButton"
+                android:text="@string/test_alarm" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/quiet_hours" />
+
+        <Switch
+            android:id="@+id/swQuiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/quiet_hours_on"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnQuietStart"
+                style="@style/WideButton" />
+
+            <Button
+                android:id="@+id/btnQuietEnd"
+                style="@style/WideButton" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Note"
+            android:text="@string/quiet_hours_note" />
 
         <TextView
             style="@style/Section"

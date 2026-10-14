@@ -20,7 +20,9 @@ class MainActivity : Activity() {
     private lateinit var brokerTimeView: TextView
     private lateinit var localTimeView: TextView
     private lateinit var marketView: TextView
+    private lateinit var quietView: TextView
     private lateinit var warningView: TextView
+    private lateinit var stopAlarmButton: Button
     private lateinit var hintView: TextView
     private val rows = mutableListOf<Row>()
 
@@ -29,7 +31,7 @@ class MainActivity : Activity() {
         val label: TextView,
         val countdown: TextView,
         val info: TextView,
-        val bell: TextView,
+        val mode: TextView,
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -50,10 +52,13 @@ class MainActivity : Activity() {
         brokerTimeView = findViewById(R.id.tvBrokerTime)
         localTimeView = findViewById(R.id.tvLocalTime)
         marketView = findViewById(R.id.tvMarket)
+        quietView = findViewById(R.id.tvQuiet)
         warningView = findViewById(R.id.tvWarning)
+        stopAlarmButton = findViewById(R.id.btnStopAlarm)
         hintView = findViewById(R.id.tvHint)
         buildRows(findViewById(R.id.rows))
 
+        stopAlarmButton.setOnClickListener { AlarmService.stop(this) }
         findViewById<Button>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -68,6 +73,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Opening the app counts as "I've seen it".
+        AlarmService.stop(this)
         Scheduler.update(this)
         render()
         handler.post(ticker)
@@ -99,12 +106,12 @@ class MainActivity : Activity() {
                 addView(countdown)
                 addView(info)
             }
-            val bell = TextView(this).apply {
+            val mode = TextView(this).apply {
                 textSize = 22f
                 gravity = Gravity.CENTER
                 minWidth = dp(48)
                 minHeight = dp(48)
-                setOnClickListener { toggleAlert(timeframe) }
+                setOnClickListener { cycleAlertMode(timeframe) }
             }
             val toggle = Switch(this).apply {
                 isChecked = prefs.isShown(timeframe)
@@ -121,51 +128,68 @@ class MainActivity : Activity() {
                 setPadding(0, dp(6), 0, dp(6))
                 addView(label)
                 addView(middle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(bell)
+                addView(mode)
                 addView(toggle)
             }
             container.addView(line)
-            rows += Row(timeframe, label, countdown, info, bell)
+            rows += Row(timeframe, label, countdown, info, mode)
         }
     }
 
-    private fun toggleAlert(timeframe: Timeframe) {
-        val on = !prefs.isAlertOn(timeframe)
-        prefs.setAlertOn(timeframe, on)
+    /** 🔕 off → 🔔 notification → ⏰ alarm → 🔕 off. */
+    private fun cycleAlertMode(timeframe: Timeframe) {
+        val mode = prefs.alertMode(timeframe).next()
+        prefs.setAlertMode(timeframe, mode)
         render()
         Scheduler.update(this)
-        if (on && !Notifier.notificationsAllowed(this)) {
+        if (mode != AlertMode.OFF && !Notifier.notificationsAllowed(this)) {
             toast("Notifications are turned off for this app. Please allow them first.")
             startActivity(Intent(this, SetupActivity::class.java))
-        } else {
-            toast(
-                if (on) "${timeframe.label}: notification ${prefs.alertMinutes} min before each close"
-                else "${timeframe.label}: no notifications"
-            )
+            return
         }
+        val minutes = prefs.alertMinutes
+        toast(
+            when (mode) {
+                AlertMode.OFF -> "${timeframe.label}: no alerts"
+                AlertMode.NOTIFY -> "${timeframe.label}: notification $minutes min before each close"
+                AlertMode.ALARM -> if (prefs.alarmsEnabled) {
+                    "${timeframe.label}: alarm $minutes min before each close"
+                } else {
+                    "${timeframe.label}: alarm – but alarms are switched off in Settings, so you'll get a notification"
+                }
+            }
+        )
     }
 
     /** The parts that only change when a setting changes. */
     private fun render() {
-        hintView.text = "Use the switch to show or hide a timeframe. Tap 🔔 to get a notification " +
-            "${prefs.alertMinutes} min before that candle closes (🔕 = off)."
+        hintView.text = "Use the switch to show or hide a timeframe. Tap the bell to choose what happens " +
+            "${prefs.alertMinutes} min before that candle closes: 🔕 nothing, 🔔 a notification, ⏰ an alarm." +
+            if (prefs.alarmsEnabled) "" else "\nAlarms are switched off in Settings, so ⏰ sends a notification."
         for (row in rows) {
             val shown = prefs.isShown(row.timeframe)
-            val alertOn = prefs.isAlertOn(row.timeframe)
+            val mode = prefs.alertMode(row.timeframe)
             row.label.alpha = if (shown) 1f else 0.4f
             row.countdown.alpha = if (shown) 1f else 0.4f
             row.info.visibility = if (shown) View.VISIBLE else View.GONE
-            row.bell.visibility = if (shown) View.VISIBLE else View.INVISIBLE
-            row.bell.text = if (alertOn) "🔔" else "🔕"
-            row.bell.alpha = if (alertOn) 1f else 0.5f
-            row.bell.contentDescription = "${row.timeframe.label} alert ${if (alertOn) "on" else "off"}"
+            row.mode.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+            row.mode.text = mode.icon
+            row.mode.alpha = if (mode == AlertMode.OFF) 0.5f else 1f
+            row.mode.contentDescription = "${row.timeframe.label}: " + when (mode) {
+                AlertMode.OFF -> "no alerts"
+                AlertMode.NOTIFY -> "notification"
+                AlertMode.ALARM -> "alarm"
+            }
         }
 
+        val alerts = prefs.alertTimeframes().isNotEmpty()
         val warning = when {
-            prefs.alertTimeframes().isNotEmpty() && !Notifier.notificationsAllowed(this) ->
+            alerts && !Notifier.notificationsAllowed(this) ->
                 "Notifications are turned off, so candle alerts can't appear. Tap “Phone setup guide” below."
-            prefs.alertTimeframes().isNotEmpty() && !Scheduler.exactAlarmsAllowed(this) ->
+            alerts && !Scheduler.exactAlarmsAllowed(this) ->
                 "Alerts may arrive late because exact alarms aren't allowed. Tap “Phone setup guide” below."
+            prefs.alarmTimeframes().isNotEmpty() && AlarmService.alarmVolumeIsOff(this) ->
+                "Your phone's alarm volume is at zero, so alarms will be silent. Turn it up in your phone's Sound settings."
             else -> null
         }
         warningView.text = warning.orEmpty()
@@ -186,6 +210,13 @@ class MainActivity : Activity() {
             "Market closed – opens in ${Countdown.full(open.toEpochMilli() - now.toEpochMilli())} " +
                 "(${Times.broker(clock, open, now)} broker)"
         }
+        if (prefs.isQuietNow()) {
+            quietView.text = "🌙 Quiet hours until ${Times.ofDay(this, prefs.quietEnd)} – alerts arrive silently"
+            quietView.visibility = View.VISIBLE
+        } else {
+            quietView.visibility = View.GONE
+        }
+        stopAlarmButton.visibility = if (AlarmService.isRinging) View.VISIBLE else View.GONE
 
         for (row in rows) {
             if (!prefs.isShown(row.timeframe)) {

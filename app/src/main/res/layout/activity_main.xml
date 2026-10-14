@@ -34,9 +34,26 @@
             android:fontFeatureSettings="tnum" />
 
         <TextView
+            android:id="@+id/tvQuiet"
+            style="@style/StatusLine"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/tvWarning"
             style="@style/StatusLine"
             android:textColor="@color/problem"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnStopAlarm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/problem"
+            android:minHeight="64dp"
+            android:text="@string/stop_alarm"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
             android:visibility="gone" />
 
         <TextView

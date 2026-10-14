@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 class CandleClockTest {
 
@@ -200,6 +201,36 @@ class CandleClockTest {
     @Test
     fun noBellsMeansNoAlarm() {
         assertNull(AlertPlan.next(emptyList(), 5, utc("2026-10-14T12:54:00Z"), clock) { 0L })
+    }
+
+    @Test
+    fun bellCyclesOffNotificationAlarm() {
+        assertEquals(AlertMode.NOTIFY, AlertMode.OFF.next())
+        assertEquals(AlertMode.ALARM, AlertMode.NOTIFY.next())
+        assertEquals(AlertMode.OFF, AlertMode.ALARM.next())
+    }
+
+    // --- Quiet hours --------------------------------------------------------------------
+
+    @Test
+    fun quietHoursAcrossMidnight() {
+        val start = 22 * 60
+        val end = 7 * 60
+        assertTrue(AlertPlan.inQuietHours(start, end, LocalTime.of(22, 0)))
+        assertTrue(AlertPlan.inQuietHours(start, end, LocalTime.of(23, 30)))
+        assertTrue(AlertPlan.inQuietHours(start, end, LocalTime.of(2, 0)))
+        assertTrue(AlertPlan.inQuietHours(start, end, LocalTime.of(6, 59)))
+        assertFalse(AlertPlan.inQuietHours(start, end, LocalTime.of(7, 0)))
+        assertFalse(AlertPlan.inQuietHours(start, end, LocalTime.of(12, 0)))
+        assertFalse(AlertPlan.inQuietHours(start, end, LocalTime.of(21, 59)))
+    }
+
+    @Test
+    fun quietHoursWithinOneDay() {
+        assertTrue(AlertPlan.inQuietHours(13 * 60, 14 * 60, LocalTime.of(13, 30)))
+        assertFalse(AlertPlan.inQuietHours(13 * 60, 14 * 60, LocalTime.of(14, 0)))
+        // Same start and end means no quiet hours at all.
+        assertFalse(AlertPlan.inQuietHours(13 * 60, 13 * 60, LocalTime.of(13, 0)))
     }
 
     // --- Countdown text -----------------------------------------------------------------

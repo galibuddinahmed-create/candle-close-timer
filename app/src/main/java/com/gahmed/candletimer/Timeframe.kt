@@ -24,3 +24,12 @@ enum class Timeframe(
     W1("W1", 0, true, true),
     MN1("MN", 0, false, false),
 }
+
+/** What happens shortly before a timeframe's candle closes. Tapping its button cycles through these. */
+enum class AlertMode(val icon: String) {
+    OFF("🔕"),
+    NOTIFY("🔔"),
+    ALARM("⏰");
+
+    fun next(): AlertMode = entries[(ordinal + 1) % entries.size]
+}

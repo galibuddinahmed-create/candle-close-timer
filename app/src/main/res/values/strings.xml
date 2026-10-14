@@ -5,8 +5,14 @@
     <string name="setup_guide">Phone setup guide</string>
     <string name="next_close">Next candle close</string>
     <string name="alerts">Alerts</string>
-    <string name="alerts_note">Applies to every timeframe with 🔔 on. Timeframes closing at the same moment share one notification.</string>
-    <string name="test_alert">Send a test alert</string>
+    <string name="alerts_note">On the main screen, tap a timeframe’s bell to choose 🔕 nothing, 🔔 a notification or ⏰ an alarm. Alarms ring at your phone’s alarm volume, even on silent, until you press “Stop alarm” or open the app. They stop by themselves after 5 minutes, or at the close if that comes first. With alarms switched off, ⏰ timeframes get a notification instead. Timeframes closing at the same moment share one alert.</string>
+    <string name="alarms_switch">Ring alarms for ⏰ timeframes</string>
+    <string name="test_alert">Test notification</string>
+    <string name="test_alarm">Test alarm</string>
+    <string name="stop_alarm">Stop alarm</string>
+    <string name="quiet_hours">Quiet hours</string>
+    <string name="quiet_hours_on">Quiet hours on</string>
+    <string name="quiet_hours_note">Uses your phone’s clock. During quiet hours alerts still appear in your notifications, but nothing rings, beeps or pops up.</string>
     <string name="ongoing">Always-on notification</string>
     <string name="ongoing_switch">Show live countdowns in the notification shade</string>
     <string name="ongoing_note">Shows the next two closes; pull it down to see up to eight. If you swipe it away it comes back at the next candle close – switch it off here to remove it for good.</string>

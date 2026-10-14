@@ -4,7 +4,9 @@ Android app that counts down to the next candle close on MT5 timeframes (M5 to m
 
 - **Broker clock:** New York close: GMT+3 from the 2nd Sunday of March to the 1st Sunday of November, GMT+2 the rest of the year. You can change it to a fixed offset in Settings.
 - **Weekends:** the last candle of the week closes at Friday 17:00 New York. Over the weekend the countdowns point at Monday's candles.
-- **Each timeframe** can be switched on or off. Its 🔔 sends a notification a chosen number of minutes before it closes.
+- **Each timeframe** can be switched on or off. Its bell cycles 🔕 nothing → 🔔 notification → ⏰ alarm, a chosen number of minutes before it closes (10 by default).
+- **Alarms** ring at the phone's alarm volume, even on silent, until stopped (at most 5 minutes, or until the close). A master switch in Settings turns all alarms off.
+- **Quiet hours** (22:00–07:00 by default, phone's clock): alerts arrive silently, nothing rings.
 - **Home-screen widget** and an **always-on notification** with live countdowns, both optional.
 
 ## Install
